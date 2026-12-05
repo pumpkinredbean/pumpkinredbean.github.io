@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minkyu Ko — builds systems that build things</title>
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --surface: #131316;
+    --surface2: #1a1a1f;
+    --line: #2a2a31;
+    --text: #e8e8ea;
+    --dim: #9a9aa3;
+    --faint: #5c5c66;
+    --accent: #7c9eff;
+    --accent2: #63e2c6;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: -apple-system, "SF Pro", "Inter", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.55; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(10,10,11,.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 20px; height: 52px; }
+  nav .me { font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+  nav .spacer { flex: 1; }
+  nav a.nl { color: var(--dim); font-size: 13px; }
+  nav a.nl:hover { color: var(--text); text-decoration: none; }
+
+  /* hero */
+  .hero { padding: 88px 0 64px; }
+  .hero .kicker { font-family: var(--mono); font-size: 13px; color: var(--accent2); margin-bottom: 18px; }
+  .hero h1 { font-size: clamp(34px, 5.2vw, 54px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 800; max-width: 820px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.sub { margin-top: 22px; font-size: 17px; color: var(--dim); max-width: 640px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; background: var(--surface); }
+  .stat b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .stat span { font-size: 12px; color: var(--faint); }
+
+  /* section heads */
+  section { padding: 56px 0 12px; }
+  h2.sec { font-size: 13px; font-family: var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 6px; }
+  h3.sec { font-size: 26px; font-weight: 750; letter-spacing: -0.01em; margin-bottom: 24px; }
+
+  /* project tabs */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .tab {
+    font-family: var(--mono); font-size: 13px; color: var(--dim);
+    border: 1px solid var(--line); border-radius: 99px; padding: 7px 15px;
+    cursor: pointer; background: var(--surface); transition: all .15s;
+  }
+  .tab:hover { color: var(--text); border-color: var(--faint); }
+  .tab.on { color: #0a0a0b; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  .proj { display: none; }
+  .proj.on { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: none;} }
+
+  .proj .headline { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+  .proj .tagline { color: var(--dim); font-size: 15px; margin-bottom: 18px; max-width: 700px; }
+  .proj ul { margin: 0 0 20px 18px; color: var(--dim); font-size: 14.5px; }
+  .proj li { margin-bottom: 7px; }
+  .proj li b { color: var(--text); font-weight: 600; }
+  .repolink {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 13px;
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px;
+    background: var(--surface); color: var(--accent); margin-bottom: 22px;
+  }
+  .repolink:hover { border-color: var(--accent); text-decoration: none; }
+
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .shots figure { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); cursor: zoom-in; transition: border-color .15s; }
+  .shots figure:hover { border-color: var(--accent); }
+  .shots img { width: 100%; height: 150px; object-fit: cover; object-position: top; display: block; }
+  .shots figcaption { font-size: 11.5px; color: var(--faint); padding: 8px 10px; font-family: var(--mono); }
+
+  /* products */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 22px; background: var(--surface); transition: border-color .15s, transform .15s; }
+  .card:hover { border-color: var(--faint); transform: translateY(-2px); }
+  .card .t { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+  .card .d { color: var(--dim); font-size: 14px; margin-bottom: 12px; }
+  .card .u { font-family: var(--mono); font-size: 12.5px; }
+  .pill { display: inline-block; font-size: 10.5px; font-family: var(--mono); padding: 2px 8px; border-radius: 99px; background: var(--surface2); color: var(--accent2); margin-right: 6px; margin-bottom: 10px; border: 1px solid var(--line); }
+
+  /* infra */
+  .infra .card b.c { color: var(--accent2); }
+
+  footer { border-top: 1px solid var(--line); margin-top: 80px; padding: 32px 0 48px; color: var(--faint); font-size: 13px; }
+  footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+
+  /* lightbox */
+  #lb { position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 100; display: none; align-items: center; justify-content: center; cursor: zoom-out; padding: 3vw; }
+  #lb.on { display: flex; }
+  #lb img { max-width: 94vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 20px 80px rgba(0,0,0,.6); }
+  #lb .cap { position: absolute; bottom: 3vh; left: 0; right: 0; text-align: center; color: var(--dim); font-family: var(--mono); font-size: 12px; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 56px 0 40px; }
+    .shots img { height: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="me">minkyu&nbsp;ko</span>
+    <span class="spacer"></span>
+    <a class="nl" href="#systems">systems</a>
+    <a class="nl" href="#products">products</a>
+    <a class="nl" href="#infra">infra</a>
+    <a class="nl" href="https://github.com/pumpkinredbean">github&nbsp;↗</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">// builder — seoul</div>
+    <h1>I build <em>systems that build things</em>: agent runtimes, autonomous production pipelines, and the products that run on them.</h1>
+    <p class="sub">Most of the code is private and in production use. Below are four systems documented in public showcase repos, two live consumer products, and the agent infrastructure underneath everything.</p>
+    <div class="stats">
+      <div class="stat"><b>4</b><span>agent systems, documented</span></div>
+      <div class="stat"><b>2</b><span>live consumer products</span></div>
+      <div class="stat"><b>2</b><span>infra bridges in daily use</span></div>
+      <div class="stat"><b>100+</b><span>projects shipped locally</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="systems">
+  <div class="wrap">
+    <h2 class="sec">01 — systems</h2>
+    <h3 class="sec">Showcase documentation</h3>
+    <div class="tabs" id="tabs"></div>
+    <div id="projs"></div>
+  </div>
+</section>
+
+<section id="products">
+  <div class="wrap">
+    <h2 class="sec">02 — products</h2>
+    <h3 class="sec">Live, in production</h3>
+    <div class="cards">
+      <a class="card" href="https://afterfates.kr" style="display:block;color:inherit">
+        <span class="pill">live service</span><span class="pill">consumer</span>
+        <div class="t">Afterfates</div>
+        <div class="d">A fortune-theater and saju (Korean four-pillars astrology) reading service — content, payments and operations run largely by an agent-operated pipeline. 539 commits and counting.</div>
+        <div class="u">afterfates.kr ↗</div>
+      </a>
+      <a class="card" href="https://tailora.kr" style="display:block;color:inherit">
+        <span class="pill">live service</span><span class="pill">commerce</span>
+        <div class="d" style="margin-top:10px">Tailora</div>
+        <div class="d">A ballet-wear commerce site with a custom integrated admin — editorial storefront, Worker API, D1 database, R2 storage. Designed, built and operated end-to-end.</div>
+        <div class="u">tailora.kr ↗</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="infra" class="infra">
+  <div class="wrap">
+    <h2 class="sec">03 — infrastructure</h2>
+    <h3 class="sec">The agent substrate underneath</h3>
+    <div class="cards">
+      <div class="card">
+        <span class="pill">android · relay</span><span class="pill">security</span>
+        <div class="t">phone-bridge</div>
+        <div class="d">A remote device-control bridge for Android: an on-device agent, a relay server behind Cloudflare, and client tooling. v3 protocol uses <b class="c">owner-signed certificate authentication with an enrollment ceremony</b> — pairing a phone means physically approving it, not just holding a token. Semantic profile launching (personal / work / clone) over raw Android user IDs.</div>
+      </div>
+      <div class="card">
+        <span class="pill">code mode</span><span class="pill">tooling</span>
+        <div class="t">home-tool-bridge</div>
+        <div class="d">A REST bridge that exposes a machine's tools — Android control, Codex sessions, inbox — as a <b class="c">searchable, composable toolset</b>: clients search tools by name, get one-line signatures, and write a single JavaScript/TypeScript program that composes them. OpenAPI 3.1 spec; per-folder approval boundaries.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Minkyu Ko</span>
+    <span style="flex:1"></span>
+    <a href="https://github.com/pumpkinredbean">github.com/pumpkinredbean ↗</a>
+  </div>
+</footer>
+
+<div id="lb"><img alt=""><div class="cap"></div></div>
+
+<script>
+const RAW = "https://raw.githubusercontent.com/pumpkinredbean/";
+const projects = [
+  {
+    id: "ps", tab: "production-studio",
+    headline: "Production Studio — an autonomous AI video studio",
+    tagline: "One line of topic in → research, script, voice, generated visuals, render, scheduled publish, analytics. Multi-channel YouTube operations with a human-in-the-loop cost model.",
+    repo: "production-studio-showcase",
+    points: [
+      "<b>13-stage pipeline</b> — intake → research → script → voice → stills → motion → render → thumbnail → publish → analytics, any stage re-runnable with downstream invalidation",
+      "<b>Director agent, not a dashboard</b> — state a goal in plain language; the agent plans multi-step work and pauses wherever a step spends money",
+      "<b>Motion is designed, not captured</b> — a choreographer agent writes structured routines from beat-analyzed music; a rigged 3D character performs them as reference for video models",
+      "<b>Feedback loop</b> — published videos are tracked at 2h/48h/7d with retention curves feeding future topics"
+    ],
+    shots: [
+      ["production-studio-showcase/main/docs/director-agent.jpg", "director agent plans multi-step work"],
+      ["production-studio-showcase/main/docs/pipeline-complete.jpg", "a finished production — every stage green"],
+      ["production-studio-showcase/main/docs/motion-studio.jpg", "choreography as engineered data"],
+      ["production-studio-showcase/main/docs/render-excerpt.gif", "pipeline output — no manual editing"]
+    ]
+  },
+  {
+    id: "pd", tab: "po-desk",
+    headline: "po-desk — a stateless agent runtime that runs a product",
+    tagline: "One conversation with one PO agent runs the whole product: the ledger owns the state, code enforces the approvals, and the model only proposes.",
+    repo: "po-desk-showcase",
+    soon: true,
+    points: [
+      "<b>Stateless by design</b> — every execution starts cold; state is folded from an append-only ledger, never from conversation history",
+      "<b>Code is the authority</b> — the model proposes through tools; irreversible or costly actions are stored as approval requests only a human click can fire",
+      "<b>Requirement-tree board</b> — issues live under requirements; columns are computed from sessions and merge state, never dragged",
+      "<b>Sessions without credentials</b> — work sessions run in throwaway copies with git push and gh denied at the boundary"
+    ],
+    shots: []
+  },
+  {
+    id: "cv", tab: "chartview",
+    headline: "ChartView — a native macOS TradingView replacement",
+    tagline: "Unlimited indicators, 85 drawing tools, in-app TypeScript indicator scripting, and stocks without an account through a reverse-engineered feed.",
+    repo: "chartview-showcase",
+    points: [
+      "<b>Write indicators in TypeScript, inside the app</b> — save compiles in a worker and applies in milliseconds, no restart; broken scripts are isolated per file",
+      "<b>Instant switching</b> — prefetch + memory cache: 7–14 ms to a painted frame, down from 120–420 ms of network waiting",
+      "<b>TradingView's own anonymous feed, reverse-engineered</b> — KRX, NASDAQ, CME with no account; 8,775 daily bars of depth on KRX 005930",
+      "<b>Zero servers, zero accounts</b> — 12 MB native app, public market data only"
+    ],
+    shots: [
+      ["chartview-showcase/main/images/hero.png", "drawings: fib, trendline, regression channel, position tool"],
+      ["chartview-showcase/main/images/editor.png", "in-app TypeScript editor, live on the chart"],
+      ["chartview-showcase/main/images/panes.png", "14 indicators in 10 panes, full frame rate"],
+      ["chartview-showcase/main/images/search.png", "NVDA across global exchanges"]
+    ]
+  },
+  {
+    id: "cs", tab: "cursay",
+    headline: "Cursay — system-wide voice input for macOS",
+    tagline: "A menu-bar app that types wherever your cursor is, built on a reverse-engineered dictation stream. Three input modes chosen by gesture, never by settings.",
+    repo: "cursay-showcase",
+    points: [
+      "<b>Hold / tap / ctrl-hold</b> — one key, three modes: refine-then-insert, follow-your-focus live transcription, or pin one field and keep dictating across windows",
+      "<b>Reverse-engineered protocol</b> — built on a streaming dictation channel never meant to be a public API, with reconnection and frame-level recovery",
+      "<b>Native where it matters</b> — a signed Swift accessibility helper inserts text into fields that have lost focus, within macOS TCC constraints",
+      "<b>Security boundary as a feature</b> — the tap-vs-hold discriminator, exact-phrase spotting and insertion paths each documented against what can go wrong"
+    ],
+    shots: [
+      ["cursay-showcase/main/images/capsule-follow-live.png", "follow mode — live waveform capsule"],
+      ["cursay-showcase/main/images/capsule-refining.png", "refine mode — cleanup in progress"],
+      ["cursay-showcase/main/images/popover-listening.png", "menu-bar popover, listening"],
+      ["cursay-showcase/main/images/manager-history.png", "history in the manager window"]
+    ]
+  }
+];
+
+const tabsEl = document.getElementById('tabs');
+const projsEl = document.getElementById('projs');
+projects.forEach((p, i) => {
+  const t = document.createElement('button');
+  t.className = 'tab' + (i === 0 ? ' on' : '');
+  t.textContent = p.tab;
+  t.onclick = () => select(p.id);
+  t.dataset.id = p.id;
+  tabsEl.appendChild(t);
+
+  const d = document.createElement('div');
+  d.className = 'proj' + (i === 0 ? ' on' : '');
+  d.id = 'p-' + p.id;
+  d.innerHTML = `
+    <div class="headline">${p.headline}</div>
+    <div class="tagline">${p.tagline}</div>
+    <ul>${p.points.map(x => `<li>${x}</li>`).join('')}</ul>
+    <a class="repolink" href="https://github.com/pumpkinredbean/${p.repo}">⌥ github.com/pumpkinredbean/${p.repo} ↗</a>
+    ${p.shots.length ? `<div class="shots">${p.shots.map(([src, cap]) => `
+      <figure data-full="${RAW + src}" data-cap="${cap}">
+        <img loading="lazy" src="${RAW + src}" alt="${cap}">
+        <figcaption>${cap}</figcaption>
+      </figure>`).join('')}</div>`
+    : `<div style="font-family:var(--mono);font-size:12.5px;color:var(--faint);border:1px dashed var(--line);border-radius:10px;padding:16px;margin-bottom:8px">screenshots being finalized — the repo already carries the full write-up</div>`}
+  `;
+  projsEl.appendChild(d);
+});
+
+function select(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.id === id));
+  document.querySelectorAll('.proj').forEach(p => p.classList.toggle('on', p.id === 'p-' + id));
+}
+
+// lightbox
+const lb = document.getElementById('lb');
+const lbImg = lb.querySelector('img');
+const lbCap = lb.querySelector('.cap');
+document.addEventListener('click', e => {
+  const fig = e.target.closest('figure');
+  if (fig && fig.dataset.full) {
+    lbImg.src = fig.dataset.full;
+    lbCap.textContent = fig.dataset.cap;
+    lb.classList.add('on');
+  } else if (lb.classList.contains('on')) {
+    lb.classList.remove('on');
+    lbImg.src = '';
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+
+// number keys switch tabs
+document.addEventListener('keydown', e => {
+  const n = parseInt(e.key);
+  if (n >= 1 && n <= projects.length && !e.metaKey && !e.ctrlKey) select(projects[n-1].id);
+});
+</script>
+</body>
+</html>
