@@ -221,14 +221,18 @@ const projects = [
     headline: "po-desk — a stateless agent runtime that runs a product",
     tagline: "One conversation with one PO agent runs the whole product: the ledger owns the state, code enforces the approvals, and the model only proposes.",
     repo: "po-desk-showcase",
-    soon: true,
     points: [
       "<b>Stateless by design</b> — every execution starts cold; state is folded from an append-only ledger, never from conversation history",
       "<b>Code is the authority</b> — the model proposes through tools; irreversible or costly actions are stored as approval requests only a human click can fire",
       "<b>Requirement-tree board</b> — issues live under requirements; columns are computed from sessions and merge state, never dragged",
       "<b>Sessions without credentials</b> — work sessions run in throwaway copies with git push and gh denied at the boundary"
     ],
-    shots: []
+    shots: [
+      ["po-desk-showcase/main/images/talk.jpg", "one conversation runs the product"],
+      ["po-desk-showcase/main/images/board-cols.jpg", "columns computed from session state"],
+      ["po-desk-showcase/main/images/board-tree.jpg", "the requirement tree"],
+      ["po-desk-showcase/main/images/share-home.jpg", "stakeholder share portal"]
+    ]
   },
   {
     id: "cv", tab: "chartview",
